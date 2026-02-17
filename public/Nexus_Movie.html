@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nexus Movie Site</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root{
+            --bg:#0f1724;
+            --card:#0f1724;
+            --muted:#9aa4b2;
+            --accent:#ff6b6b;
+            --glass: rgba(255,255,255,0.04);
+        }
+
+        *{box-sizing:border-box}
+        html,body{height:100%}
+        body{
+            margin:0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: linear-gradient(180deg, #071128 0%, #0b1220 100%);
+            color:#e6eef6;
+            -webkit-font-smoothing:antialiased;
+            -moz-osx-font-smoothing:grayscale;
+        }
+
+        .container{
+            max-width:1100px;
+            margin:28px auto;
+            padding:0 20px 40px;
+        }
+
+        .topnav{
+            display:flex;
+            gap:16px;
+            align-items:center;
+            justify-content:space-between;
+            padding:18px 20px;
+            background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .logo{
+            color:var(--accent);
+            font-weight:700;
+            font-size:20px;
+            text-decoration:none;
+        }
+        .logo .accent{color:#fff}
+
+        .search-container{
+            display:flex;
+            gap:8px;
+            align-items:center;
+        }
+        .search-container input[type="search"]{
+            padding:10px 14px;
+            border-radius:12px;
+            border:1px solid rgba(255,255,255,0.06);
+            background: rgba(255,255,255,0.02);
+            color:inherit;
+            min-width:220px;
+            transition:box-shadow .15s ease, border-color .15s ease;
+        }
+        .search-container input[type="search"]:focus{
+            outline:none;
+            border-color: rgba(255,107,107,0.9);
+            box-shadow:0 6px 20px rgba(0,0,0,0.6);
+        }
+        .search-btn{
+            background:var(--accent);
+            color:#fff;
+            border:none;
+            padding:9px 14px;
+            border-radius:10px;
+            cursor:pointer;
+            font-weight:600;
+        }
+        .search-btn:hover{opacity:.95}
+
+        .empty{
+            text-align:center;
+            color:var(--muted);
+            margin-top:18px;
+        }
+
+        #section{
+            display:grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap:18px;
+            margin-top:18px;
+        }
+
+        .card{
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            border-radius:12px;
+            overflow:hidden;
+            color:#fff;
+            transition:transform .22s ease, box-shadow .22s ease;
+            box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+            display:flex;
+            flex-direction:column;
+        }
+        .card:hover{transform:translateY(-6px)}
+
+        .poster{
+            width:100%;
+            display:block;
+            aspect-ratio:2/3;
+            object-fit:cover;
+        }
+
+        .card-body{
+            padding:12px;
+        }
+        .title{
+            font-size:0.98rem;
+            font-weight:600;
+            margin:6px 0 4px;
+            color:#fff;
+        }
+        .meta{color:var(--muted);font-size:0.85rem}
+
+        .rating{
+            position:absolute;
+            top:10px;
+            left:10px;
+            background:rgba(0,0,0,0.6);
+            padding:6px 8px;
+            border-radius:8px;
+            font-weight:700;
+            color:#fff;
+        }
+
+        .card-wrap{position:relative}
+
+        .site-footer{
+            text-align:center;
+            color:var(--muted);
+            padding:18px 6px;
+        }
+
+        @media (max-width:520px){
+            .search-container input[type="search"]{min-width:120px}
+            .logo{font-size:18px}
+            .container{margin:14px auto;padding:0 12px 30px}
+        }
+
+        .modal{
+            position:fixed;
+            inset:0;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            background:rgba(2,6,23,0.7);
+            z-index:1200;
+            padding:20px;
+        }
+        .modal.active{display:flex}
+        .modal-content{
+            width:min(1000px, 96%);
+            background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+            border-radius:12px;
+            overflow:hidden;
+            position:relative;
+            box-shadow:0 12px 40px rgba(2,6,23,0.8);
+        }
+        .modal-body{background:#000;padding:0}
+        .modal-body iframe{width:100%;height:60vh;border:0;display:block}
+        .modal-close{
+            position:absolute;
+            top:10px;
+            right:12px;
+            background:transparent;
+            color:#fff;
+            border:0;
+            font-size:26px;
+            cursor:pointer;
+            padding:6px 10px;
+        }
+        @media (max-width:640px){
+            .modal-body iframe{height:52vh}
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="topnav">
+        <div class="brand">
+            <a class="logo" href="#">Nexus <span class="accent">Movies</span></a>
+        </div>
+
+        <form role="search" id="form" class="search-container" action="">
+            <input type="search" id="query" name="q" placeholder="Search movies, actors, genres..." aria-label="Search movies">
+            <button class="search-btn" type="submit">Search</button>
+        </form>
+    </header>
+
+    <main class="container">
+        <section id="section" aria-live="polite"></section>
+
+        <div id="empty" class="empty">No results yet. Try searching for "Inception" or "Avengers".</div>
+    </main>
+
+    <footer class="site-footer">
+        <small>Powered by The Movie Database (TMDB)</small>
+    </footer>
+
+    <div id="modal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <button id="modal-close" class="modal-close">×</button>
+            <div id="modal-body" class="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const APILINK = 'https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=6fbf60fadeaf8924e42ab6b48c63d788';
+        const IMG_PATH = 'https://image.tmdb.org/t/p/w500';
+        const SEARCHAPI = 'https://api.themoviedb.org/3/search/movie?api_key=6fbf60fadeaf8924e42ab6b48c63d788&query=';
+
+        const main = document.getElementById("section");
+        const form = document.getElementById("form");
+        const search = document.getElementById("query");
+        const empty = document.getElementById("empty");
+
+        const modal = document.getElementById('modal');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        returnMovies(APILINK);
+
+        function returnMovies(url) {
+            fetch(url)
+                .then(res => res.json())
+                .then(function (data) {
+                    main.innerHTML = "";
+
+                    if (!data.results || data.results.length === 0) {
+                        empty.style.display = 'block';
+                        return;
+                    }
+
+                    empty.style.display = 'none';
+
+                    data.results.forEach(movie => {
+                        const card = document.createElement("div");
+                        card.classList.add("card");
+                        card.dataset.movieId = movie.id;
+
+                        const wrap = document.createElement('div');
+                        wrap.classList.add('card-wrap');
+
+                        const img = document.createElement("img");
+                        img.classList.add("poster");
+                        img.alt = movie.title;
+                        img.src = movie.poster_path ? (IMG_PATH + movie.poster_path) : 'https://via.placeholder.com/300x450?text=No+Image';
+
+                        const rating = document.createElement('div');
+                        rating.classList.add('rating');
+                        rating.textContent = movie.vote_average ? movie.vote_average.toFixed(1) : '—';
+
+                        wrap.appendChild(img);
+                        wrap.appendChild(rating);
+
+                        const body = document.createElement('div');
+                        body.classList.add('card-body');
+
+                        const title = document.createElement('div');
+                        title.classList.add('title');
+                        title.textContent = movie.title;
+
+                        const meta = document.createElement('div');
+                        meta.classList.add('meta');
+                        meta.textContent = movie.release_date ? movie.release_date.slice(0, 4) : '';
+
+                        body.appendChild(title);
+                        body.appendChild(meta);
+
+                        card.appendChild(wrap);
+                        card.appendChild(body);
+
+                        card.addEventListener('click', () => {
+                            openTrailerModal(movie.id, movie.title);
+                        });
+
+                        main.appendChild(card);
+                    });
+                })
+                .catch(err => {
+                    empty.textContent = 'Unable to load results. Check your connection.';
+                    empty.style.display = 'block';
+                });
+        }
+
+        function openTrailerModal(movieId, movieTitle) {
+            const key = '6fbf60fadeaf8924e42ab6b48c63d788';
+            const url = `https://api.themoviedb.org/3/movie/${movieId}/videos?api_key=${key}`;
+
+            modalBody.innerHTML = '<div style="padding:24px;color:#c9d6e5">Loading trailer…</div>';
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    if (!data.results || data.results.length === 0) {
+                        modalBody.innerHTML = `<div style="padding:18px;color:#c9d6e5">No trailer found for ${movieTitle}.</div>`;
+                        return;
+                    }
+
+                    const yt = data.results.find(v => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser')) 
+                            || data.results.find(v => v.site === 'YouTube');
+
+                    if (yt) {
+                        const embed = `https://www.youtube.com/embed/${yt.key}?autoplay=1&rel=0`;
+                        modalBody.innerHTML = `<iframe src="${embed}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+                    } else {
+                        modalBody.innerHTML = `<div style="padding:18px;color:#c9d6e5">No YouTube trailer available.</div>`;
+                    }
+                });
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            modalBody.innerHTML = '';
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const searchItem = search.value.trim();
+            if (searchItem) {
+                returnMovies(SEARCHAPI + encodeURIComponent(searchItem));
+                search.value = "";
+            }
+        });
+    </script>
+</body>
+</html>
